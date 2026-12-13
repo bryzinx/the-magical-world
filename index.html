@@ -88,7 +88,8 @@ button:active{transform:translateY(2px) scale(.95);filter:brightness(1.35)}
 #titleBtns{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(320px,84vw);margin-bottom:4px}
 #titleBtns button{width:100%;min-height:50px;font-size:15px;padding:12px 18px;letter-spacing:.06em;text-shadow:0 2px 0 #000a;cursor:pointer}#titleBtns button:focus-visible{outline:2px solid #ffd35a;outline-offset:2px}
 #titleCfg{display:none;margin:2px 0 0;justify-content:center}#titleScreen .foot{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;text-align:center;font-size:11px;color:#e8ecff;text-shadow:0 1px 2px #000;margin:0;background:#0007;padding:3px 10px;border-radius:20px;white-space:nowrap}
-@media (max-height:480px){#titleScreen{padding-bottom:40px}#titleBtns{gap:8px}#titleBtns button{min-height:42px;font-size:14px;padding:9px 14px}}@media (orientation:portrait){#titleScreen{background-size:100% 100%,contain;background-position:center,center 22%}}
+@media (max-height:480px){#titleScreen{padding-bottom:40px}#titleBtns{gap:8px}#titleBtns button{min-height:42px;font-size:14px;padding:9px 14px}}@media (orientation:portrait){#titleScreen{background-size:100% 100%,contain;background-position:center,center 30%}#titleBtns{margin-bottom:12vh}}
+#rotHint{display:none;position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.08em;color:#f4d78d;text-shadow:0 1px 3px #000;white-space:nowrap;animation:rotPulse 1.6s ease-in-out infinite}@keyframes rotPulse{0%,100%{opacity:.55}50%{opacity:1}}@media (orientation:portrait){#rotHint{display:block}}
 </style>
 </head>
 <body>
@@ -152,7 +153,7 @@ button:active{transform:translateY(2px) scale(.95);filter:brightness(1.35)}
   <button id="talkBtn" class="primary side" style="top:92px">FALAR [E]</button>
   <button id="potBtn" class="secondary side" style="top:136px;display:block"></button>
   <div id="dlg"><canvas id="dPort" width="18" height="24"></canvas><div id="dName"></div><div id="dText"></div><div id="dCh"></div></div>
-  <div id="cine"><div class="bar2" style="top:0"></div><div class="bar2" style="bottom:0"></div><canvas id="cCanvas" width="160" height="90" style="display:none;height:min(36vh,170px);aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #8f95ee;margin-bottom:10px"></canvas><div id="cHead"></div><div id="cText"></div><div style="position:absolute;bottom:46px;font-size:10px;color:#8a8f9c">TOQUE PARA CONTINUAR</div><button class="secondary" id="cSkip" style="position:absolute;top:44px;right:14px;min-height:30px;padding:4px 10px;font-size:10px">PULAR</button></div>
+  <div id="cine"><div class="bar2" style="top:0"></div><div class="bar2" style="bottom:0"></div><canvas id="cCanvas" width="160" height="90" style="display:none;height:min(36vh,170px);aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #8f95ee;margin-bottom:10px"></canvas><div id="cHead"></div><div id="cText"></div><div id="rotHint">Deite o celular para jogar na horizontal</div><div style="position:absolute;bottom:46px;font-size:10px;color:#8a8f9c">TOQUE PARA CONTINUAR</div><button class="secondary" id="cSkip" style="position:absolute;top:44px;right:14px;min-height:30px;padding:4px 10px;font-size:10px">PULAR</button></div>
   <button id="pauseBtn" class="secondary side" style="top:10px;right:172px;display:block;min-height:34px">⏸</button>
   <div id="pauseMenu" class="panel" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:75;text-align:center"></div>
   <div id="hudEdit" style="display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:76;gap:6px;background:#10142ce6;border:2px solid #8f95ee;padding:8px;border-radius:4px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:96vw;font-size:11px"></div>
@@ -560,7 +561,7 @@ function cine(sc,done){cq=sc;ci=0;cdone=done;cprev=state==='cine'?cprev:state;st
 function cShow(){const s=cq[ci],me=cq,i=ci;scn=s.scene||null;scT=0;$('cCanvas').style.display=scn?'block':'none';$('cine').style.background=s.bg;$('cHead').textContent=s.h||'';$('cHead').style.fontSize=s.big?'clamp(30px,9vw,54px)':'13px';cfull=s.t||'';clen=0;$('cText').textContent='';sfx('page');if(s.auto)setTimeout(()=>{if(state==='cine'&&cq===me&&ci===i)cNext();},s.auto);}
 function cNext(){if(clen<cfull.length){clen=cfull.length;$('cText').textContent=cfull;return;}ci++;if(ci>=cq.length)cEnd();else cShow();}
 function cEnd(){$('cine').style.display='none';state=cprev;const d=cdone;cdone=null;cq=[];if(d)d();}
-$('cine').onclick=cNext;$('cSkip').onclick=e=>{e.stopPropagation();cEnd();};
+let _fsOnce=false;$('cine').addEventListener('pointerdown',()=>{if(!_fsOnce){_fsOnce=true;goFull();}});$('cine').onclick=cNext;$('cSkip').onclick=e=>{e.stopPropagation();cEnd();};
 const INTRO=[{bg:'#000',h:'UMA PRODUÇÃO DE',auto:1800},{bg:'#000',h:'PUMA GAMES',big:true,auto:2400},
 {bg:'radial-gradient(#4a3814,#0a0806)',h:'O FARAÓ',scene:'throne',t:'Num salão silencioso, o faraó repousa em sua poltrona, senhor de todas as terras do deserto.'},
 {bg:'#000',h:'A LUZ NEGRA',scene:'beam',t:'Uma luz negra cai do céu, atravessa o teto e invade a sala. Os olhos do faraó escurecem.'},

@@ -90,12 +90,20 @@ button:active{transform:translateY(2px) scale(.95);filter:brightness(1.35)}
 #titleCfg{display:none;margin:2px 0 0;justify-content:center}#titleScreen .foot{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;text-align:center;font-size:11px;color:#e8ecff;text-shadow:0 1px 2px #000;margin:0;background:#0007;padding:3px 10px;border-radius:20px;white-space:nowrap}
 @media (max-height:480px){#titleScreen{padding-bottom:40px}#titleBtns{gap:8px}#titleBtns button{min-height:42px;font-size:14px;padding:9px 14px}}@media (orientation:portrait){#titleScreen{background-size:100% 100%,contain;background-position:center,center 30%}#titleBtns{margin-bottom:12vh}}
 #rotHint{display:none;position:absolute;top:54px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.08em;color:#f4d78d;text-shadow:0 1px 3px #000;white-space:nowrap;animation:rotPulse 1.6s ease-in-out infinite}@keyframes rotPulse{0%,100%{opacity:.55}50%{opacity:1}}@media (orientation:portrait){#rotHint{display:block}}
+#bootScreen{z-index:60;background:#05060a}#bootPhone{width:34px;height:58px;border:3px solid var(--gold);border-radius:7px;margin:22px 0;box-shadow:0 0 18px #b8893455;animation:bootRot 1.8s ease-in-out infinite}@keyframes bootRot{0%,25%{transform:rotate(0deg)}55%,100%{transform:rotate(90deg)}}#bootTxt{font-size:15px;letter-spacing:.06em;color:#f2ead7;text-shadow:0 1px 3px #000;margin-bottom:18px;text-align:center}#bootBtn{min-width:210px;min-height:50px;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
 <div id="ui">
-  <section id="titleScreen" class="screen">
+  <section id="bootScreen" class="screen">
+    <div class="eyebrow">PUMA GAMES</div>
+    <div id="bootPhone"></div>
+    <div id="bootTxt">Deite o celular para jogar na horizontal</div>
+    <button class="primary" id="bootBtn">COMEÇAR</button>
+  </section>
+
+  <section id="titleScreen" class="screen hidden">
     <div id="titleBtns"><button class="primary" id="contBtn" style="display:none">CONTINUAR</button><button class="primary" id="playBtn">NOVO JOGO</button><button class="secondary" id="cfgBtn">CONFIGURAÇÕES</button><button class="secondary" id="credBtn">CRÉDITOS</button></div>
     <div class="vrow" id="titleCfg"><button class="secondary vbtn" data-b="m"></button><button class="secondary vbtn" data-b="s"></button></div>
     <div class="foot">The Magical World · uma produção Puma Games · Beta 0.7</div>
@@ -561,7 +569,7 @@ function cine(sc,done){cq=sc;ci=0;cdone=done;cprev=state==='cine'?cprev:state;st
 function cShow(){const s=cq[ci],me=cq,i=ci;scn=s.scene||null;scT=0;$('cCanvas').style.display=scn?'block':'none';$('cine').style.background=s.bg;$('cHead').textContent=s.h||'';$('cHead').style.fontSize=s.big?'clamp(30px,9vw,54px)':'13px';cfull=s.t||'';clen=0;$('cText').textContent='';sfx('page');if(s.auto)setTimeout(()=>{if(state==='cine'&&cq===me&&ci===i)cNext();},s.auto);}
 function cNext(){if(clen<cfull.length){clen=cfull.length;$('cText').textContent=cfull;return;}ci++;if(ci>=cq.length)cEnd();else cShow();}
 function cEnd(){$('cine').style.display='none';state=cprev;const d=cdone;cdone=null;cq=[];if(d)d();}
-let _fsOnce=false;$('cine').addEventListener('pointerdown',()=>{if(!_fsOnce){_fsOnce=true;goFull();}});$('cine').onclick=cNext;$('cSkip').onclick=e=>{e.stopPropagation();cEnd();};
+let _fsOnce=false;$('cine').addEventListener('pointerdown',()=>{if(!_fsOnce){_fsOnce=true;try{ac();}catch(e){}goFull();}});$('cine').onclick=cNext;$('cSkip').onclick=e=>{e.stopPropagation();cEnd();};
 const INTRO=[{bg:'#000',h:'UMA PRODUÇÃO DE',auto:1800},{bg:'#000',h:'PUMA GAMES',big:true,auto:2400},
 {bg:'radial-gradient(#4a3814,#0a0806)',h:'O FARAÓ',scene:'throne',t:'Num salão silencioso, o faraó repousa em sua poltrona, senhor de todas as terras do deserto.'},
 {bg:'#000',h:'A LUZ NEGRA',scene:'beam',t:'Uma luz negra cai do céu, atravessa o teto e invade a sala. Os olhos do faraó escurecem.'},
@@ -1072,7 +1080,7 @@ LT.snow=[{x:45*16+8,y:3*16+8,r:42,k:'c',c:'#9ad8ff'},{x:57*16+8,y:3*16+8,r:42,k:
  ['s3','O Yeti','Derrote o Yeti.',p=>kc(p,'yeti')>=1,p=>Math.min(1,kc(p,'yeti'))+'/1',550,260],
  ['s4','Dragão de Gelo','Derrote o Dragão de Gelo no templo congelado.',p=>p.q.s4.n>=1,p=>p.q.s4.n+'/1',1100,600]
 ].forEach(a=>QD.push({id:a[0]==='o2'?'o2q':a[0],t:a[1],d:a[2],ok:a[3],prog:a[4],xp:a[5],coins:a[6]||a[5]/2,take:a[7]}));
-if(!localStorage.getItem('puma_seen')){try{localStorage.setItem('puma_seen','1');}catch(e){}cine(INTRO,null);}
+let _booted=false;const _mq=matchMedia('(orientation: landscape)');function bootTxt(){$('bootTxt').textContent=_mq.matches?'Toque para começar':'Deite o celular para jogar na horizontal';}function startEntry(){if(_booted)return;_booted=true;try{ac();}catch(e){}goFull();$('bootScreen').classList.add('hidden');state='title';cine(INTRO,()=>{$('titleScreen').classList.remove('hidden');state='title';refreshCont();});}$('bootBtn').onclick=startEntry;$('bootScreen').addEventListener('pointerdown',startEntry);_mq.addEventListener('change',e=>{bootTxt();if(e.matches)startEntry();});bootTxt();if(_mq.matches)setTimeout(startEntry,900);
 $('invBtn').innerHTML='<img class="ico" src="'+IC.pack.toDataURL()+'">INVENTÁRIO [I]';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 addEventListener('beforeunload',saveGame);

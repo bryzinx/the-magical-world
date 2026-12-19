@@ -1,6 +1,6 @@
 // Service worker mínimo da Puma Games: guarda a casca do site para abertura rápida.
 // O jogo (pasta jogar/) é servido direto da rede para sempre pegar a versão mais nova.
-const CACHE = 'puma-games-v1';
+const CACHE = 'puma-games-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/logo.png', 'assets/icon.png', 'assets/icon-192.png', 'assets/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
